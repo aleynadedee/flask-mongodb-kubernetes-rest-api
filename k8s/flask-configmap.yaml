@@ -1,0 +1,15 @@
+# Kubernetes ConfigMap for Flask application configuration
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: flask-config
+  namespace: default
+data:
+  # MongoDB host (Kubernetes Service name)
+  MONGO_HOST: "mongodb-service"
+  
+  # MongoDB port
+  MONGO_PORT: "27017"
+  
+  # MongoDB database name
+  DB_NAME: "BOOKSTORE"

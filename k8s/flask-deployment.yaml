@@ -1,0 +1,127 @@
+# Kubernetes Deployment for Flask Python application
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flask-app
+  namespace: default
+  labels:
+    # Deployment identification labels
+    app: flask-app
+    tier: application
+
+spec:
+  # Number of Pod replicas (for scalability)
+  replicas: 3
+  
+  # Selector - which Pods to manage
+  selector:
+    matchLabels:
+      app: flask-app
+  
+  # Rolling update strategy
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      # Maximum new Pods to create
+      maxSurge: 1
+      # Maximum unavailable Pods
+      maxUnavailable: 0
+  
+  template:
+    metadata:
+      labels:
+        # Pod identification labels
+        app: flask-app
+        tier: application
+    
+    spec:
+      # Pod startup duration
+      terminationGracePeriodSeconds: 30
+      
+      containers:
+      - name: flask-app
+        # Flask Docker image (your built image)
+        image: python-bookstore:v1
+        
+        # Image pull policy (for local image)
+        imagePullPolicy: Never
+        
+        # Expose container port
+        ports:
+        - name: http
+          containerPort: 5000
+        
+        # Environment variables (from ConfigMap)
+        env:
+        - name: MONGO_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: flask-config
+              key: MONGO_HOST
+        
+        - name: MONGO_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: flask-config
+              key: MONGO_PORT
+        
+        # Database name (Configuration Externalization principle)
+        - name: DB_NAME
+          valueFrom:
+            configMapKeyRef:
+              name: flask-config
+              key: DB_NAME
+        
+        # Credentials (from Secret)
+        - name: MONGO_USER
+          valueFrom:
+            secretKeyRef:
+              name: mongodb-secret
+              key: mongo-user
+        
+        - name: MONGO_PASS
+          valueFrom:
+            secretKeyRef:
+              name: mongodb-secret
+              key: mongo-password
+        
+        # Resource limits (CPU and Memory)
+        resources:
+          requests:
+            # Minimum requested resources
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            # Maximum allowed resources
+            memory: "256Mi"
+            cpu: "200m"
+        
+        # Health check - Liveness Probe
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 5000
+          initialDelaySeconds: 15
+          periodSeconds: 20
+          timeoutSeconds: 5
+          failureThreshold: 3
+        
+        # Health check - Readiness Probe
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 5000
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 2
+        
+        # Startup Probe (if app takes time to start)
+        startupProbe:
+          httpGet:
+            path: /
+            port: 5000
+          initialDelaySeconds: 0
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 30

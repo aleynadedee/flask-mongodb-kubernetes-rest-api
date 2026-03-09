@@ -1,0 +1,30 @@
+# Kubernetes Service to expose Flask application
+apiVersion: v1
+kind: Service
+metadata:
+  name: flask-service
+  namespace: default
+  labels:
+    # Service identification labels
+    app: flask-app
+    tier: application
+
+spec:
+  # Pod selector
+  selector:
+    app: flask-app
+  
+  # Port mapping
+  ports:
+    - name: http
+      # Service external port
+      port: 80
+      # Container internal port
+      targetPort: 5000
+      protocol: TCP
+  
+  # Service type (LoadBalancer = external access)
+  type: LoadBalancer
+  
+  # Session affinity (optional)
+  sessionAffinity: None

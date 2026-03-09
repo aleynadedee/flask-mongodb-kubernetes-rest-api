@@ -1,0 +1,22 @@
+# Kubernetes Service for MongoDB (for service discovery)
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongodb-service
+  namespace: default
+  labels:
+    # Labels are used to identify the service
+    app: mongodb
+    tier: database
+spec:
+  # Making it a Headless Service (best for StatefulSet)
+  clusterIP: None
+  selector:
+    # Direct to MongoDB Pods
+    app: mongodb
+  ports:
+    - name: mongodb
+      protocol: TCP
+      port: 27017
+      targetPort: 27017
+  type: ClusterIP

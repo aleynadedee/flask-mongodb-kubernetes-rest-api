@@ -1,0 +1,11 @@
+# EN: Flask web framework
+Flask==2.3.0
+
+# EN: MongoDB Python driver
+PyMongo==4.4.0
+
+# EN: For managing environment variables (optional but good practice)
+python-dotenv==1.0.0
+
+# EN: WSGI server for production (optional)
+gunicorn==20.1.0
